@@ -1,0 +1,580 @@
+:root {
+  --desk: #1449c4;
+  --on-desk: #ffffff;
+  --paper: #ffffff;
+  --ink: #141c28;
+  --muted: #566274;
+  --line: #d5dce4;
+  --wash: #f1f4f8;
+  --pen: #1449c4;
+  --pen-strong: #0d3595;
+  --on-pen: #ffffff;
+  --alert: #b3261e;
+
+  /* Маркеры: по одному на участника. Текст поверх них всегда тёмный. */
+  --marker-1: #ffe14a;
+  --marker-2: #a5ec86;
+  --marker-3: #ffb1d2;
+  --marker-4: #94dcff;
+  --marker-5: #ffc582;
+  --marker-6: #d2c1ff;
+  --marker-none: #d9dfe6;
+  --on-marker: #141c28;
+
+  color-scheme: light dark;
+  font-family: 'Golos Text Variable', system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #17337d;
+    --paper: #12171f;
+    --ink: #e8edf3;
+    --muted: #9ba8b8;
+    --line: #2d3743;
+    --wash: #1c232d;
+    --pen: #9db8ff;
+    --pen-strong: #c0d1ff;
+    --on-pen: #0c1a42;
+    --alert: #ff9c92;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul,
+figure,
+blockquote {
+  margin: 0;
+}
+
+button,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 2px;
+}
+
+/* Каркас: слева лист с расшифровкой на столе, справа итоги */
+
+.layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.desk {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: var(--desk);
+}
+
+.brand {
+  padding: 0.25rem 0.25rem 1rem;
+  color: var(--on-desk);
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.result {
+  min-width: 0;
+  padding: 2rem 1.25rem 3rem;
+  outline: none;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    height: 100dvh;
+  }
+
+  .desk {
+    min-height: 0;
+    padding: 1.5rem 2rem 2rem;
+  }
+
+  .result {
+    overflow-y: auto;
+    padding: 1.5rem clamp(2rem, 5vw, 5rem) 4rem;
+  }
+
+  .result > * {
+    max-width: 44rem;
+  }
+}
+
+/* На телефоне итоги важнее исходного текста, поэтому стоят первыми */
+@media (max-width: 899px) {
+  .layout:not(.is-editing) .result {
+    order: -1;
+  }
+
+  .layout:not(.is-editing) .brand {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
+
+/* Лист */
+
+.sheet {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(4 16 52 / 25%), 0 12px 32px rgb(4 16 52 / 22%);
+}
+
+.sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.sheet-head label,
+.sheet-head h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+textarea,
+.transcript {
+  flex: 1;
+  min-height: 18rem;
+  padding: 1.25rem 1.5rem;
+  line-height: 1.7;
+}
+
+textarea {
+  width: 100%;
+  border: 0;
+  background: none;
+  resize: none;
+}
+
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+textarea:focus-visible {
+  outline: none;
+}
+
+.sheet:has(textarea:focus-visible) {
+  outline: 3px solid var(--marker-1);
+  outline-offset: 0;
+}
+
+.sheet-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.field-error {
+  flex-basis: 100%;
+  color: var(--alert);
+  font-weight: 500;
+}
+
+@media (hover: none) {
+  .shortcut {
+    display: none;
+  }
+}
+
+/* Размеченная расшифровка */
+
+.transcript {
+  position: relative;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.transcript b {
+  font-weight: 650;
+}
+
+mark {
+  padding: 0.14em 0.1em;
+  margin-inline: -0.1em;
+  border-radius: 2px;
+  background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%;
+  color: var(--on-marker);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: highlight 0.5s ease-out backwards;
+}
+
+@keyframes highlight {
+  from {
+    background-size: 0 100%;
+  }
+}
+
+/* Пока модель читает текст, по листу проходит маркер */
+.transcript.is-reading {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.transcript.is-reading::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 3.4rem;
+  background: color-mix(in srgb, var(--marker-1) 45%, var(--paper));
+  animation: read 4s ease-in-out infinite alternate;
+}
+
+@keyframes read {
+  from {
+    top: 0;
+  }
+
+  to {
+    top: calc(100% - 3.4rem);
+  }
+}
+
+/* Кнопки и ссылки */
+
+.button {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.button:hover {
+  background: var(--wash);
+}
+
+.button.primary {
+  border-color: transparent;
+  background: var(--pen);
+  color: var(--on-pen);
+}
+
+.button.primary:hover {
+  background: var(--pen-strong);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pen);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.link:hover {
+  color: var(--pen-strong);
+  text-decoration-color: currentColor;
+}
+
+/* Первый экран */
+
+.welcome-title {
+  max-width: 11em;
+  font-size: clamp(2rem, 4.4vw, 3.75rem);
+  font-weight: 650;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 34rem;
+  margin-top: 1.25rem;
+  color: var(--muted);
+  font-size: 1.125rem;
+}
+
+.welcome .button {
+  margin-top: 2rem;
+}
+
+.welcome figure {
+  max-width: 34rem;
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+
+.welcome blockquote {
+  font-size: 1.125rem;
+  line-height: 1.75;
+}
+
+.welcome figcaption {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.welcome figcaption mark {
+  margin: 0 0.75rem 0 0;
+  padding-inline: 0.3em;
+  font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .welcome {
+    padding-top: 12vh;
+  }
+}
+
+/* Результат */
+
+.muted {
+  color: var(--muted);
+}
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+}
+
+.result h2 {
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.summary-text {
+  margin-top: 0.75rem;
+  font-size: clamp(1.25rem, 1.9vw, 1.5rem);
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  white-space: pre-line;
+}
+
+section[aria-labelledby='tasks-title'] {
+  container-type: inline-size;
+}
+
+section + section {
+  margin-top: 3rem;
+}
+
+.tasks {
+  margin-top: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tasks li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1.5rem;
+  padding: 1.125rem 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.tasks li.is-selected {
+  background: var(--wash);
+  box-shadow: -0.75rem 0 var(--wash), 0.75rem 0 var(--wash);
+}
+
+.assignee mark {
+  margin: 0;
+  padding-inline: 0.3em;
+}
+
+.assignee b {
+  font-weight: 600;
+}
+
+.task-title {
+  grid-column: 1 / -1;
+  font-weight: 550;
+}
+
+.deadline {
+  grid-area: 1 / 2;
+  max-width: 11rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  text-align: right;
+}
+
+.tasks .link {
+  justify-self: start;
+  font-size: 0.9375rem;
+}
+
+/* Три колонки «кто, что, срок», если списку хватает ширины */
+@container (min-width: 34rem) {
+  .tasks li {
+    grid-template-columns: 8rem minmax(0, 1fr) 8.5rem;
+  }
+
+  .task-title {
+    grid-column: 2;
+  }
+
+  .deadline {
+    grid-area: 1 / 3;
+  }
+
+  .tasks .link {
+    grid-column: 2;
+  }
+}
+
+.no-tasks,
+.gaps {
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--line);
+}
+
+.no-tasks {
+  margin-top: 0.75rem;
+}
+
+.gaps {
+  color: var(--muted);
+}
+
+/* Загрузка и ошибка */
+
+.state-title,
+.result h2.state-title {
+  font-size: 1.75rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.loading-time {
+  margin-top: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.skeleton {
+  display: grid;
+  gap: 0.875rem;
+  margin-block: 2.5rem;
+  animation: breathe 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton i {
+  height: 1rem;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.skeleton i:nth-of-type(3) {
+  width: 55%;
+}
+
+.skeleton i:nth-of-type(n + 4) {
+  width: 75%;
+}
+
+.skeleton i:nth-of-type(2n + 5) {
+  width: 30%;
+}
+
+.skeleton hr {
+  width: 100%;
+  margin: 0.75rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+.error-notice .state-title {
+  margin-bottom: 1rem;
+  color: var(--alert);
+}
+
+.error-notice p + p {
+  margin-top: 0.5rem;
+}
+
+.error-notice .button {
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 900px) {
+  .loading,
+  .error-notice {
+    padding-top: 12vh;
+  }
+}
+
+@media (hover: none) {
+  .link {
+    min-height: 2.75rem;
+    align-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
