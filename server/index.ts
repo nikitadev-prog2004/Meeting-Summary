@@ -2,9 +2,8 @@ import { existsSync } from 'node:fs';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import express from 'express';
-import OpenAI from 'openai';
 import { createApp } from './app.ts';
-import { createSummarizer } from './summarize.ts';
+import { createDeepSeekSummarizer } from './deepseek.ts';
 
 const root = path.resolve(import.meta.dirname, '..');
 const envFile = path.join(root, '.env');
@@ -14,17 +13,14 @@ const isDev = process.argv.includes('--dev');
 const port = Number(process.env.PORT || 3000);
 // По умолчанию сервер доступен только с этого компьютера: авторизации в приложении нет.
 const host = process.env.HOST || '127.0.0.1';
-const model = process.env.DEEPSEEK_MODEL || 'deepseek-v4-pro';
-const apiKey = process.env.DEEPSEEK_API_KEY;
+const summarize = createDeepSeekSummarizer();
 
-if (!apiKey) {
+if (!summarize) {
   console.error('Не задан DEEPSEEK_API_KEY. Впишите ключ в файл .env, образец в .env.example.');
   process.exit(1);
 }
 
-// DeepSeek поддерживает протокол OpenAI, поэтому подходит официальный SDK OpenAI.
-const deepseek = new OpenAI({ apiKey, baseURL: 'https://api.deepseek.com', maxRetries: 1 });
-const app = createApp(createSummarizer(deepseek, model));
+const app = createApp(summarize);
 const server = createServer(app);
 
 if (isDev) {

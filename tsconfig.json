@@ -11,8 +11,9 @@
     "noUnusedParameters": true,
     "noUncheckedIndexedAccess": true,
     "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["client", "server", "shared", "vite.config.ts"]
+  "include": ["api", "client", "server", "shared", "vite.config.ts"]
 }
